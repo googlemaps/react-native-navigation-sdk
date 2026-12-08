@@ -16,7 +16,7 @@
 
 import type { StyleProp, ViewStyle, ColorValue } from 'react-native';
 import type { LatLng } from '../shared/types';
-import type { MapViewController, MapViewType, Padding } from './mapView/types';
+import type { MapType, MapViewController, Padding } from './mapView/types';
 
 /**
  * An immutable class that aggregates all camera position parameters such as
@@ -260,7 +260,7 @@ export interface MapViewProps {
   /**
    * The type of map tiles to display.
    */
-  readonly mapType?: MapViewType;
+  readonly mapType?: MapType;
 
   /**
    * Sets padding on the map in density-independent pixels.
