@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   NavigationView,
   MapColorScheme,
+  MapType,
   CameraPerspective,
   Maneuver,
   NavigationNightMode,
@@ -72,6 +73,7 @@ const NavigationScreen = () => {
   const [mapColorScheme, setMapColorScheme] = useState<MapColorScheme>(
     MapColorScheme.FOLLOW_SYSTEM
   );
+  const [mapType, setMapType] = useState<MapType>(MapType.NORMAL);
   const [navigationNightMode, setNavigationNightMode] =
     useState<NavigationNightMode>(NavigationNightMode.AUTO);
 
@@ -354,6 +356,7 @@ const NavigationScreen = () => {
         androidStylingOptions={MapStylingOptions.android}
         iOSStylingOptions={MapStylingOptions.iOS}
         mapColorScheme={mapColorScheme}
+        mapType={mapType}
         navigationNightMode={navigationNightMode}
         myLocationEnabled={myLocationEnabled}
         myLocationButtonEnabled={myLocationButtonEnabled}
@@ -432,6 +435,8 @@ const NavigationScreen = () => {
         >
           <MapsControls
             mapViewController={mapViewController}
+            mapType={mapType}
+            onMapTypeChange={setMapType}
             mapColorScheme={mapColorScheme}
             onMapColorSchemeChange={setMapColorScheme}
             myLocationEnabled={myLocationEnabled}
