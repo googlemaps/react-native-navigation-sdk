@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.19.2](https://github.com/googlemaps/react-native-navigation-sdk/compare/v0.19.1...v0.19.2) (2026-12-10)
+
+
+### Features
+
+* upgrade iOS SDK to 11.4.0 ([#733](https://github.com/googlemaps/react-native-navigation-sdk/issues/733)) ([b371bfd](https://github.com/googlemaps/react-native-navigation-sdk/commit/b371bfdb643e9302c2dab3fdc33464837dcf5aa1))
+
+
+### Bug Fixes
+
+* complete R8 keep rules for Nav SDK 8.1.0 ([#732](https://github.com/googlemaps/react-native-navigation-sdk/issues/732)) ([fc9d07c](https://github.com/googlemaps/react-native-navigation-sdk/commit/fc9d07ce41dd9ef31f2ce58221f166ec8861fc03))
+
 ## [0.19.1](https://github.com/googlemaps/react-native-navigation-sdk/compare/v0.19.0...v0.19.1) (2026-11-13)
 
 
