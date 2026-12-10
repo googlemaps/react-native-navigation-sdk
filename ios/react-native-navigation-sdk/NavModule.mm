@@ -245,6 +245,7 @@ RCT_EXPORT_MODULE(NavModule);
 
 - (void)initializeNavigationSession:(BOOL)abnormalTerminationReportingEnabled
                 taskRemovedBehavior:(double)taskRemovedBehavior
+           openAppOnNotificationTap:(BOOL)openAppOnNotificationTap
                             resolve:(RCTPromiseResolveBlock)resolve
                              reject:(RCTPromiseRejectBlock)reject {
   dispatch_async(dispatch_get_main_queue(), ^{

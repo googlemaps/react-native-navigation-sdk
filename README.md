@@ -225,6 +225,19 @@ The `taskRemovedBehavior` prop defines how the navigation should behave when a t
 
 This prop has only an effect on Android.
 
+#### Android Notification
+
+By default, tapping the navigation notification on Android does nothing. Set `androidNotification={{ openAppOnTap: true }}` to bring the app to the foreground when the notification is tapped:
+
+```tsx
+<NavigationProvider
+  termsAndConditionsDialogOptions={termsAndConditionsDialogOptions}
+  androidNotification={{ openAppOnTap: true }}
+>
+```
+
+The option is read the first time navigation is initialized in an app process. Later changes, including toggling the prop, have no effect until the app restarts. This prop only has an effect on Android.
+
 ### Using NavigationController
 
 You can use the `useNavigation` hook to access the `NavigationController` and control navigation within your components. The `useNavigation` hook also provides methods to add and remove listeners.
