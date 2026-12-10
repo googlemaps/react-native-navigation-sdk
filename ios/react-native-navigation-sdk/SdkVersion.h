@@ -16,4 +16,4 @@
 
 #import <Foundation/Foundation.h>
 
-static NSString *const kRNNavSdkVersion = @"0.19.2";  // x-release-please-version
+static NSString *const kRNNavSdkVersion = @"0.20.0";  // x-release-please-version
