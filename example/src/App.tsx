@@ -157,6 +157,7 @@ export default function App() {
         showOnlyDisclaimer: true,
       }}
       taskRemovedBehavior={TaskRemovedBehavior.CONTINUE_SERVICE}
+      androidNotification={{ openAppOnTap: true }}
     >
       <NavigationContainer>
         <Stack.Navigator initialRouteName="Home">

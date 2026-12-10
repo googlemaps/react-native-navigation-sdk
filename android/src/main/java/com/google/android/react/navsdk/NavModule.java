@@ -14,6 +14,8 @@
 package com.google.android.react.navsdk;
 
 import android.app.Activity;
+import android.app.Application;
+import android.content.Intent;
 import android.location.Location;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -265,7 +267,10 @@ public class NavModule extends NativeNavModuleSpec
 
   @Override
   public void initializeNavigationSession(
-      boolean abnormalTerminationReportingEnabled, double taskRemovedBehavior, Promise promise) {
+      boolean abnormalTerminationReportingEnabled,
+      double taskRemovedBehavior,
+      boolean openAppOnNotificationTap,
+      Promise promise) {
     // Check if terms are accepted first
     if (!getTermsAccepted()) {
       promise.reject(
@@ -282,6 +287,11 @@ public class NavModule extends NativeNavModuleSpec
 
     // Set abnormal termination reporting
     NavigationApi.setAbnormalTerminationReportingEnabled(abnormalTerminationReportingEnabled);
+
+    // Must run before getNavigator, and only here: it creates the navigator if none exists.
+    if (openAppOnNotificationTap) {
+      setNotificationResumeIntent();
+    }
 
     // Initialize the navigation API
     initializeNavigationApi();
@@ -353,6 +363,27 @@ public class NavModule extends NativeNavModuleSpec
       pendingInitPromise.reject(errorCodeStr, errorMessage);
       pendingInitPromise = null;
       UiThreadUtil.runOnUiThread(this::removeNavInfoObserver);
+    }
+  }
+
+  /** Makes a tap on the navigation notification open the app with its launch intent. */
+  private void setNotificationResumeIntent() {
+    final Activity currentActivity = getReactApplicationContext().getCurrentActivity();
+    if (currentActivity == null) return;
+    Application application = currentActivity.getApplication();
+    Intent launchIntent =
+        application.getPackageManager().getLaunchIntentForPackage(application.getPackageName());
+    if (launchIntent == null) {
+      logDebugInfo("openAppOnTap ignored: no launch intent for package");
+      return;
+    }
+    try {
+      // Null notification ID and message keep the SDK defaults.
+      NavigationApi.initForegroundServiceManagerMessageAndIntent(
+          application, null, null, launchIntent);
+    } catch (IllegalStateException e) {
+      // Already initialized earlier in this process; the SDK keeps that configuration.
+      logDebugInfo("Navigation notification already configured: " + e.getMessage());
     }
   }
 
