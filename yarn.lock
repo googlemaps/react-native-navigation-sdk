@@ -13533,11 +13533,11 @@ __metadata:
   linkType: hard
 
 "ws@npm:^6.2.3":
-  version: 6.2.6
-  resolution: "ws@npm:6.2.6"
+  version: 6.2.8
+  resolution: "ws@npm:6.2.8"
   dependencies:
     async-limiter: ~1.0.0
-  checksum: a112f68d8a876ac50a72dc180518f10955a94497f6dcb475d66d92400d36079bbabe24f204e820c3765470831c967f4ab7a38f138cb17e17172697677403848b
+  checksum: 19db920772bcc391ba6930c5ea9d9bc3929913448b8596d2c659ddf195b71c5a6b1e2a473a96e47bbe02129b7697c966c420b0953cea1099b38eca9741582866
   languageName: node
   linkType: hard
 
