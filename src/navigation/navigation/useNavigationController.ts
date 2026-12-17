@@ -33,6 +33,7 @@ import type {
 import { NavigationSessionStatus } from '../types';
 import {
   TaskRemovedBehavior,
+  type AndroidNotificationOptions,
   type TurnByTurnEvent,
   type SetDestinationsOptions,
   type SetDestinationsWithTokenOptions,
@@ -92,6 +93,7 @@ export interface UseNavigationControllerResult
  * Hook to create and manage a navigation controller with event subscriptions.
  *
  * @param taskRemovedBehavior - Behavior when task is removed (Android only)
+ * @param androidNotification - Navigation notification options (Android only)
  * @returns Navigation controller and event setter functions
  *
  * @example
@@ -132,8 +134,11 @@ export interface UseNavigationControllerResult
  */
 export const useNavigationController = (
   termsAndConditionsDialogOptions: TermsAndConditionsDialogOptions,
-  taskRemovedBehavior: TaskRemovedBehavior = TaskRemovedBehavior.CONTINUE_SERVICE
+  taskRemovedBehavior: TaskRemovedBehavior = TaskRemovedBehavior.CONTINUE_SERVICE,
+  androidNotification?: AndroidNotificationOptions
 ): UseNavigationControllerResult => {
+  // Primitive so an inline options object does not recreate the controller.
+  const openAppOnNotificationTap = androidNotification?.openAppOnTap ?? false;
   // Store callbacks in refs so they can be updated without re-subscribing
   const onStartGuidanceRef = useRef<(() => void) | null>(null);
   const onArrivalRef = useRef<((event: ArrivalEvent) => void) | null>(null);
@@ -406,7 +411,8 @@ export const useNavigationController = (
         try {
           await NavModule.initializeNavigationSession(
             true, // abnormalTerminationReportingEnabled - default to true
-            taskRemovedBehavior
+            taskRemovedBehavior,
+            openAppOnNotificationTap
           );
           // Call the onNavigationReady callback after successful initialization
           onNavigationReadyRef.current?.();
@@ -569,7 +575,11 @@ export const useNavigationController = (
         },
       },
     }),
-    [termsAndConditionsDialogOptions, taskRemovedBehavior]
+    [
+      termsAndConditionsDialogOptions,
+      taskRemovedBehavior,
+      openAppOnNotificationTap,
+    ]
   );
 
   return {

@@ -612,6 +612,18 @@ export enum TaskRemovedBehavior {
 }
 
 /**
+ * Options for the navigation foreground-service notification (Android only).
+ */
+export interface AndroidNotificationOptions {
+  /**
+   * If true, tapping the navigation notification opens the app with its
+   * launch intent. Defaults to false, where tapping the notification does
+   * nothing.
+   */
+  openAppOnTap?: boolean;
+}
+
+/**
  * Information about a single step along the navigation route.
  *
  * Fields that the Navigation SDK does not provide for a step are omitted from

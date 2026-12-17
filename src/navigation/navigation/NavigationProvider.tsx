@@ -16,6 +16,7 @@
 
 import React, { createContext, type ReactNode, useContext } from 'react';
 import type {
+  AndroidNotificationOptions,
   NavigationController,
   TaskRemovedBehavior,
   TermsAndConditionsDialogOptions,
@@ -45,18 +46,24 @@ interface NavigationProviderProps {
    * Behavior when task is removed (Android only).
    */
   taskRemovedBehavior?: TaskRemovedBehavior;
+  /**
+   * Navigation notification options (Android only).
+   */
+  androidNotification?: AndroidNotificationOptions;
   children: ReactNode;
 }
 
 export const NavigationProvider = ({
   termsAndConditionsDialogOptions,
   taskRemovedBehavior,
+  androidNotification,
   children,
 }: NavigationProviderProps): React.JSX.Element => {
   const { navigationController, removeAllListeners, ...listenerSetters } =
     useNavigationController(
       termsAndConditionsDialogOptions,
-      taskRemovedBehavior
+      taskRemovedBehavior,
+      androidNotification
     );
 
   return (
