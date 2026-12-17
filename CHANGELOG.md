@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.20.0](https://github.com/googlemaps/react-native-navigation-sdk/compare/v0.19.2...v0.20.0) (2026-12-17)
+
+
+### ⚠ BREAKING CHANGES
+
+* The `mapType` prop on `MapView` and `NavigationView` now expects `MapType` instead of `MapViewType`. Passing a `MapViewType` will fail to compile. Update your code to pass a `MapType` value instead. See MIGRATING.md for upgrade instructions.
+
+### Features
+
+* **android:** open the app when the navigation notification is tapped ([#741](https://github.com/googlemaps/react-native-navigation-sdk/issues/741)) ([fd3b32c](https://github.com/googlemaps/react-native-navigation-sdk/commit/fd3b32c2a96c9597649d811e65cea47023b49a94))
+
+
+### Bug Fixes
+
+* type mapType prop as MapType ([#734](https://github.com/googlemaps/react-native-navigation-sdk/issues/734)) ([cb00481](https://github.com/googlemaps/react-native-navigation-sdk/commit/cb004814a38d032a3b0bbe2cb280311bfa8e4c8d))
+
 ## [0.19.2](https://github.com/googlemaps/react-native-navigation-sdk/compare/v0.19.1...v0.19.2) (2026-12-10)
 
 
