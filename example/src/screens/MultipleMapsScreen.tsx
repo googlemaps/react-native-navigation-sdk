@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   NavigationView,
   MapColorScheme,
+  MapType,
   NavigationNightMode,
   NavigationSessionStatus,
   type ArrivalEvent,
@@ -73,6 +74,8 @@ const MultipleMapsScreen = () => {
   const [mapColorScheme2, setMapColorScheme2] = useState<MapColorScheme>(
     MapColorScheme.FOLLOW_SYSTEM
   );
+  const [mapType1, setMapType1] = useState<MapType>(MapType.NORMAL);
+  const [mapType2, setMapType2] = useState<MapType>(MapType.NORMAL);
   const [navigationNightMode, setNavigationNightMode] =
     useState<NavigationNightMode>(NavigationNightMode.AUTO);
   const pagerRef = useRef<PagerView | null>(null);
@@ -317,6 +320,7 @@ const MultipleMapsScreen = () => {
                 androidStylingOptions={MapStylingOptions.android}
                 iOSStylingOptions={MapStylingOptions.iOS}
                 mapColorScheme={mapColorScheme1}
+                mapType={mapType1}
                 navigationNightMode={navigationNightMode}
                 onRecenterButtonClick={onRecenterButtonClick}
                 onMapReady={onMap1Ready}
@@ -346,6 +350,7 @@ const MultipleMapsScreen = () => {
               <MapView
                 style={{ flex: 1 }}
                 mapColorScheme={mapColorScheme2}
+                mapType={mapType2}
                 onMarkerClick={onMarkerClick2}
                 onPolygonClick={onPolygonClick2}
                 onCircleClick={onCircleClick2}
@@ -391,6 +396,8 @@ const MultipleMapsScreen = () => {
             >
               <MapsControls
                 mapViewController={mapViewController1}
+                mapType={mapType1}
+                onMapTypeChange={setMapType1}
                 mapColorScheme={mapColorScheme1}
                 onMapColorSchemeChange={setMapColorScheme1}
               />
@@ -404,6 +411,8 @@ const MultipleMapsScreen = () => {
             >
               <MapsControls
                 mapViewController={mapViewController2}
+                mapType={mapType2}
+                onMapTypeChange={setMapType2}
                 mapColorScheme={mapColorScheme2}
                 onMapColorSchemeChange={setMapColorScheme2}
               />

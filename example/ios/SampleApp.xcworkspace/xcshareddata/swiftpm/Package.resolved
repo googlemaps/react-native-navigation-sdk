@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googlemaps/ios-maps-sdk",
       "state" : {
-        "revision" : "962122bc8bf6dc65998ec9831b1aa316e1bf6eca",
-        "version" : "11.3.0"
+        "revision" : "0a12af046bb5c5dec6b600e23f251d2e610596b1",
+        "version" : "11.4.0"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/googlemaps/ios-navigation-sdk.git",
       "state" : {
-        "revision" : "6fbe16eb0a70e11a5620dd08a04b680739f7d06d",
-        "version" : "11.3.0"
+        "revision" : "4114521c8d719149289bf4a24fdd6be18fcf1845",
+        "version" : "11.4.0"
       }
     }
   ],

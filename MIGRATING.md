@@ -4,11 +4,50 @@ This document covers breaking changes and migration steps between major versions
 
 ## Table of Contents
 
+- [Migrating from 0.19.x to 0.20.x](#migrating-from-019x-to-020x)
 - [Migrating from 0.19.0 to 0.19.1](#migrating-from-0190-to-0191)
 - [Migrating from 0.18.x to 0.19.x](#migrating-from-018x-to-019x)
 - [Migrating from 0.17.x to 0.18.x](#migrating-from-017x-to-018x)
 - [Migrating from 0.16.x to 0.17.x](#migrating-from-016x-to-017x)
 - [Migrating from 0.13.x to 0.14.x](#migrating-from-013x-to-014x)
+
+---
+
+## Migrating from 0.19.x to 0.20.x
+
+Version 0.20.0 types the `mapType` prop of `MapView` and `NavigationView` as
+`MapType`, the enum of map tile types. The prop was typed as `MapViewType`,
+the enum that distinguishes a plain map view from a navigation view. Native
+code is unchanged and reads the value as a `MapType`.
+
+### Pass a `MapType` to `mapType`
+
+Code that passes a `MapViewType` to `mapType` no longer compiles. Replace it
+with the `MapType` you want to display, or remove the prop to get
+`MapType.NORMAL`.
+
+Before:
+
+```tsx
+<NavigationView mapType={MapViewType.NAVIGATION} />
+```
+
+After:
+
+```tsx
+<NavigationView mapType={MapType.NORMAL} />
+```
+
+The old values were already rendered as tile types by their number, so these
+replacements keep what the map displays:
+
+| Before                   | After            |
+| ------------------------ | ---------------- |
+| `MapViewType.MAP`        | `MapType.NONE`   |
+| `MapViewType.NAVIGATION` | `MapType.NORMAL` |
+
+Casts added to pass a `MapType` through the old type, such as
+`mapType={MapType.SATELLITE as unknown as MapViewType}`, can be removed.
 
 ---
 
