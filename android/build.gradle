@@ -60,5 +60,5 @@ dependencies {
   implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
   // consumer-rules.pro holds keep rules for this exact version; update them with it.
   implementation "com.google.android.libraries.navigation:navigation:8.1.0"
-  api 'com.google.guava:guava:31.0.1-android'
+  api 'com.google.guava:guava:33.8.0-android'
 }
