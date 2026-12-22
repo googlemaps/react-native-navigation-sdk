@@ -12,38 +12,38 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# A workflow that publishes the library to CocoaPods
+# Publishes @googlemaps/react-native-navigation-sdk to npm via OSS Exit Gate.
 name: Publish
 
-permissions:
-  contents: read
+permissions: {}
 
 on:
   workflow_call: # called when release-please steps.release.outputs.release_created
-    secrets:
-      NPM_WOMBOT_TOKEN:
-        description: Token for publishing to the npm registry.
-        required: true
   workflow_dispatch: # manually trigger if previous runs failed
 
 concurrency:
-  group: publishing
-  cancel-in-progress: true
+  group: publishing-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build-and-test:
+    permissions:
+      contents: read
     uses: ./.github/workflows/ci.yml
 
   publish:
     runs-on: ubuntu-latest
     needs: build-and-test
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - name: Setup Node for Dependency Installation
+      - name: Setup Node for Dependency Installation and Packing
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 20
@@ -51,17 +51,134 @@ jobs:
       - name: Install Dependencies
         run: npm install
 
-      # Now configure node with the registry used for publishing
-      - name: Setup Node for Publishing
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 20
-          registry-url: 'https://wombat-dressing-room.appspot.com/'
+      - name: Pack tarball and audit contents BEFORE GCP auth
+        id: pack
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
 
-      - name: Publish
-        # npm publish will trigger the build via the prepack hook.
-        # Publishing goes through Wombat Dressing Room, which enforces 2FA on a
-        # bot account, so npm's OIDC trusted publishing does not apply here.
-        run: npm publish # zizmor: ignore[use-trusted-publishing]
+          pack_dir="${RUNNER_TEMP}/npm-pack"
+          rm -rf "${pack_dir}"
+          mkdir -p "${pack_dir}"
+
+          # npm pack runs the prepack build hook before any GCP credentials exist.
+          npm pack --pack-destination "${pack_dir}"
+
+          shopt -s nullglob
+          tarballs=("${pack_dir}"/*.tgz)
+          if [ "${#tarballs[@]}" -ne 1 ]; then
+            echo "ERROR: expected exactly 1 packed tarball in ${pack_dir}, found ${#tarballs[@]}" >&2
+            ls -la "${pack_dir}" >&2
+            exit 1
+          fi
+          tarball="${tarballs[0]}"
+
+          tar_entries="$(tar -tzf "${tarball}")"
+          if printf '%s\n' "${tar_entries}" | grep -Eq '(^|/)(gha-creds-[^/]*\.json|\.npmrc|manifest\.json)$'; then
+            echo "ERROR: sensitive file detected inside tarball ${tarball}" >&2
+            exit 1
+          fi
+
+          pkg_name="$(node -p "require('./package.json').name")"
+          pkg_ver="$(node -p "require('./package.json').version")"
+          if [ "${pkg_name}" != "@googlemaps/react-native-navigation-sdk" ] || [ -z "${pkg_ver}" ]; then
+            echo "ERROR: unexpected package metadata (${pkg_name}@${pkg_ver})" >&2
+            exit 1
+          fi
+
+          echo "tarball=${tarball}" >> "${GITHUB_OUTPUT}"
+          echo "pkg_ver=${pkg_ver}" >> "${GITHUB_OUTPUT}"
+
+      - name: Authenticate to OSS Exit Gate via WIF
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/305452601764/locations/global/workloadIdentityPools/builders/providers/github
+
+      - name: Set up gcloud CLI
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+
+      - name: Stage tarball to Artifact Registry and trigger OSS Exit Gate
+        shell: bash
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_WOMBOT_TOKEN }}
+          TARBALL: ${{ steps.pack.outputs.tarball }}
+          PKG_VER: ${{ steps.pack.outputs.pkg_ver }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          AR_PROJECT: oss-exit-gate-prod
+          AR_LOCATION: us
+          AR_REPO: react-native-nav-sdk--npm
+          PKG_SCOPE: '@googlemaps'
+          PKG_SHORT: react-native-navigation-sdk
+          MANIFEST_BUCKET: gs://oss-exit-gate-prod-projects-bucket/react-native-nav-sdk/npm/manifests
+        run: |
+          set -euo pipefail
+          umask 077
+
+          npmrc_path="${RUNNER_TEMP}/exit-gate-${RUN_ID}-${RUN_ATTEMPT}.npmrc"
+          manifest_path="${RUNNER_TEMP}/manifest-${RUN_ID}-${RUN_ATTEMPT}.json"
+          trap 'rm -f "${npmrc_path}" "${manifest_path}" "${TARBALL}"' EXIT
+
+          pkg_full="${PKG_SCOPE}/${PKG_SHORT}"
+          ar_pkg_id="$(gcloud artifacts packages list \
+            --project="${AR_PROJECT}" \
+            --location="${AR_LOCATION}" \
+            --repository="${AR_REPO}" \
+            --format=json | jq -r --arg pkg "${pkg_full}" \
+              '.[] | select(.name == $pkg or (.name | endswith("/packages/" + $pkg)) or (.name | endswith("/packages/" + ($pkg | @uri)))) | .name' | head -n 1)"
+
+          if [ -n "${ar_pkg_id}" ]; then
+            ar_pkg_short="${ar_pkg_id##*/packages/}"
+            existing_ver="$(gcloud artifacts versions list \
+              --project="${AR_PROJECT}" \
+              --location="${AR_LOCATION}" \
+              --repository="${AR_REPO}" \
+              --package="${ar_pkg_short}" \
+              --format=json | jq -r --arg ver "${PKG_VER}" \
+                '.[] | select(.name == $ver or (.name | endswith("/versions/" + $ver)) or (.name | endswith("/versions/" + ($ver | @uri)))) | .name' | head -n 1)"
+            if [ -n "${existing_ver}" ]; then
+              echo "Deleting colliding staged version ${pkg_full}@${PKG_VER} from ${AR_REPO}..."
+              gcloud artifacts versions delete "${PKG_VER}" \
+                --project="${AR_PROJECT}" \
+                --location="${AR_LOCATION}" \
+                --repository="${AR_REPO}" \
+                --package="${ar_pkg_short}" \
+                --delete-tags \
+                --quiet
+            fi
+          fi
+
+          ACCESS_TOKEN="$(gcloud auth print-access-token)"
+          if [ -z "${ACCESS_TOKEN}" ]; then
+            echo "ERROR: failed to obtain OAuth access token" >&2
+            exit 1
+          fi
+          echo "::add-mask::${ACCESS_TOKEN}"
+
+          cat <<NPMRC > "${npmrc_path}"
+          ${PKG_SCOPE}:registry=https://us-npm.pkg.dev/${AR_PROJECT}/${AR_REPO}/
+          //us-npm.pkg.dev/${AR_PROJECT}/${AR_REPO}/:_authToken=${ACCESS_TOKEN}
+          //us-npm.pkg.dev/${AR_PROJECT}/${AR_REPO}/:always-auth=true
+          NPMRC
+
+          NPM_CONFIG_USERCONFIG="${npmrc_path}" npm publish "${TARBALL}" \
+            --registry="https://us-npm.pkg.dev/${AR_PROJECT}/${AR_REPO}/"
+
+          jq -n --arg ns "${PKG_SCOPE}" --arg pkg "${PKG_SHORT}" --arg ver "${PKG_VER}" '{
+            publish_all: false,
+            publishing_groups: [
+              {
+                namespace: $ns,
+                packages: [
+                  {
+                    name: $pkg,
+                    version: $ver
+                  }
+                ]
+              }
+            ]
+          }' > "${manifest_path}"
+
+          manifest_dest="${MANIFEST_BUCKET}/manifest-${RUN_ID}-${RUN_ATTEMPT}.json"
+          gcloud storage cp --if-generation-match=0 "${manifest_path}" "${manifest_dest}"
+          echo "Uploaded OSS Exit Gate npm release manifest for ${pkg_full}@${PKG_VER} to ${manifest_dest}."
