@@ -158,6 +158,7 @@ export default function App() {
       }}
       taskRemovedBehavior={TaskRemovedBehavior.CONTINUE_SERVICE}
       androidNotification={{ openAppOnTap: true }}
+      bluetoothLocationSnappingEnabled={true}
     >
       <NavigationContainer>
         <Stack.Navigator initialRouteName="Home">

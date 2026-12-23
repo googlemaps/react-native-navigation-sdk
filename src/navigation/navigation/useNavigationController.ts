@@ -94,6 +94,9 @@ export interface UseNavigationControllerResult
  *
  * @param taskRemovedBehavior - Behavior when task is removed (Android only)
  * @param androidNotification - Navigation notification options (Android only)
+ * @param bluetoothLocationSnappingEnabled - Whether Navigation SDK for Android
+ *   scans for Bluetooth Low Energy beacons to keep the location accurate in
+ *   tunnels (Android only). Applied by `init()`. Defaults to `true`.
  * @returns Navigation controller and event setter functions
  *
  * @example
@@ -135,7 +138,8 @@ export interface UseNavigationControllerResult
 export const useNavigationController = (
   termsAndConditionsDialogOptions: TermsAndConditionsDialogOptions,
   taskRemovedBehavior: TaskRemovedBehavior = TaskRemovedBehavior.CONTINUE_SERVICE,
-  androidNotification?: AndroidNotificationOptions
+  androidNotification?: AndroidNotificationOptions,
+  bluetoothLocationSnappingEnabled: boolean = true
 ): UseNavigationControllerResult => {
   // Primitive so an inline options object does not recreate the controller.
   const openAppOnNotificationTap = androidNotification?.openAppOnTap ?? false;
@@ -412,7 +416,8 @@ export const useNavigationController = (
           await NavModule.initializeNavigationSession(
             true, // abnormalTerminationReportingEnabled - default to true
             taskRemovedBehavior,
-            openAppOnNotificationTap
+            openAppOnNotificationTap,
+            bluetoothLocationSnappingEnabled
           );
           // Call the onNavigationReady callback after successful initialization
           onNavigationReadyRef.current?.();
@@ -579,6 +584,7 @@ export const useNavigationController = (
       termsAndConditionsDialogOptions,
       taskRemovedBehavior,
       openAppOnNotificationTap,
+      bluetoothLocationSnappingEnabled,
     ]
   );
 

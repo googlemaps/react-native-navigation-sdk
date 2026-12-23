@@ -183,7 +183,8 @@ export interface Spec extends TurboModule {
   initializeNavigationSession(
     abnormalTerminationReportingEnabled: boolean,
     taskRemovedBehavior: CodegenTypes.Double,
-    openAppOnNotificationTap: boolean
+    openAppOnNotificationTap: boolean,
+    bluetoothLocationSnappingEnabled: boolean
   ): Promise<void>;
   cleanup(): Promise<void>;
   setDestinations(

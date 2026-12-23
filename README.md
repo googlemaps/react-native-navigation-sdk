@@ -39,12 +39,6 @@ The current version of this package has been tested and verified with **React Na
 > [!NOTE]
 > If you need support for earlier React Native versions, use version 0.16.3 of this package.
 
-> [!NOTE]
-> Navigation SDK requires Kotlin Gradle Plugin 2.3.0+. React Native 0.87 bundles Kotlin 2.2.0, so override it with Kotlin Gradle Plugin 2.3.21 as described in the [Migration Guide](./MIGRATING.md).
-
-> [!NOTE]
-> For users upgrading from versions prior to 0.14.0, please refer to the [Migration Guide](./MIGRATING.md) for instructions on migrating to the new architecture and updated API.
-
 ## Installation
 
 This package is listed on NPM as [@googlemaps/react-native-navigation-sdk](https://www.npmjs.com/package/@googlemaps/react-native-navigation-sdk). Install it with:
@@ -52,6 +46,8 @@ This package is listed on NPM as [@googlemaps/react-native-navigation-sdk](https
 ```shell
 npm i @googlemaps/react-native-navigation-sdk
 ```
+
+Upgrading from an earlier version of this package? See the [Migration Guide](./MIGRATING.md).
 
 In your TSX or JSX file, import the components you need:
 
@@ -67,10 +63,6 @@ package's config plugin instead of the Android and iOS steps below. See the
 
 ### Android
 
-This package uses Navigation SDK for Android **8.1.0**. See the
-[0.19.x migration guide](./MIGRATING.md#migrating-from-018x-to-019x)
-for build requirements and breaking API changes.
-
 #### Enable new architecture
 
 This package requires React Native's new architecture. Make sure new architecture is enabled in your `android/gradle.properties` file:
@@ -78,6 +70,12 @@ This package requires React Native's new architecture. Make sure new architectur
 ```groovy
 newArchEnabled=true
 ```
+
+#### Update the Kotlin Gradle Plugin
+
+Navigation SDK for Android requires Kotlin Gradle Plugin 2.3.0+, and React
+Native 0.87 bundles Kotlin 2.2.0. Override it as described in the
+[Migration Guide](./MIGRATING.md).
 
 #### Enable Jetifier
 
@@ -119,6 +117,16 @@ android {
     }
 }
 ```
+
+#### Bluetooth permissions
+
+Navigation SDK for Android merges the `BLUETOOTH_SCAN`, `BLUETOOTH`, and
+`BLUETOOTH_ADMIN` permissions into your app's manifest for
+[Bluetooth location snapping](https://developers.google.com/maps/documentation/navigation/android-sdk/bluetooth-location-snapping),
+which uses Bluetooth Low Energy beacons to keep the location accurate in
+tunnels. On Android 12 and later, a navigation view asks for the **Nearby
+devices** permission when an active route passes tunnel beacons. To turn the
+feature off, see [Bluetooth Location Snapping](#bluetooth-location-snapping).
 
 #### Set Google Maps API Key
 
@@ -237,6 +245,37 @@ By default, tapping the navigation notification on Android does nothing. Set `an
 ```
 
 The option is read the first time navigation is initialized in an app process. Later changes, including toggling the prop, have no effect until the app restarts. This prop only has an effect on Android.
+
+#### Bluetooth Location Snapping
+
+By default, Navigation SDK for Android scans for Bluetooth Low Energy beacons in
+tunnels to keep the location accurate, and asks for the **Nearby devices**
+permission on Android 12 and later when a route passes them. Set
+`bluetoothLocationSnappingEnabled={false}` to turn off the scanning and the
+permission prompt:
+
+```tsx
+<NavigationProvider
+  termsAndConditionsDialogOptions={termsAndConditionsDialogOptions}
+  bluetoothLocationSnappingEnabled={false}
+>
+```
+
+The value is applied by `navigationController.init()`; a change takes effect
+the next time the session is initialized. The permissions stay in the merged
+manifest. To also leave `BLUETOOTH_SCAN` out of your app, remove it in
+`android/app/src/main/AndroidManifest.xml`:
+
+```xml
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        tools:node="remove" />
+</manifest>
+```
+
+This prop only has an effect on Android.
 
 ### Using NavigationController
 

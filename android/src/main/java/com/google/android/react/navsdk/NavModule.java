@@ -270,6 +270,7 @@ public class NavModule extends NativeNavModuleSpec
       boolean abnormalTerminationReportingEnabled,
       double taskRemovedBehavior,
       boolean openAppOnNotificationTap,
+      boolean bluetoothLocationSnappingEnabled,
       Promise promise) {
     // Check if terms are accepted first
     if (!getTermsAccepted()) {
@@ -287,6 +288,7 @@ public class NavModule extends NativeNavModuleSpec
 
     // Set abnormal termination reporting
     NavigationApi.setAbnormalTerminationReportingEnabled(abnormalTerminationReportingEnabled);
+    NavigationApi.setBluetoothLocationSnappingEnabled(bluetoothLocationSnappingEnabled);
 
     // Must run before getNavigator, and only here: it creates the navigator if none exists.
     if (openAppOnNotificationTap) {
