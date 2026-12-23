@@ -49,6 +49,22 @@ replacements keep what the map displays:
 Casts added to pass a `MapType` through the old type, such as
 `mapType={MapType.SATELLITE as unknown as MapViewType}`, can be removed.
 
+### Android Navigation SDK 8.2.0
+
+Version 0.20.0 upgrades the Android Navigation SDK from `8.1.0` to `8.2.0`.
+The iOS Navigation SDK remains at `11.4.0`. For the upstream changes, see the
+[Navigation SDK 8.2.0 release notes](https://developers.google.com/maps/documentation/navigation/android-sdk/release-notes#December_16_2026).
+
+- The SDK merges the `BLUETOOTH_SCAN`, `BLUETOOTH`, and `BLUETOOTH_ADMIN`
+  permissions into your app's manifest and, on Android 12 and later, asks for
+  the **Nearby devices** permission when an active route passes tunnel
+  beacons. To turn the feature off, set the `bluetoothLocationSnappingEnabled`
+  prop to `false`; see
+  [Bluetooth Location Snapping](./README.md#bluetooth-location-snapping).
+- Remove keep rules for Navigation SDK issue 586824094 from your app's
+  ProGuard file: 8.2.0 fixes the R8 startup crash and marker-tap issue, and
+  the wrapper no longer ships rules for it.
+
 ---
 
 ## Migrating from 0.19.0 to 0.19.1

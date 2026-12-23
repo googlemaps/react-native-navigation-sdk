@@ -16,12 +16,3 @@
 -keep class com.google.android.react.navsdk.NavInfoReceivingService {
     public static *;
 }
-
-# Navigation SDK issue 586824094: under R8, apps can crash at startup with an
-# IllegalAccessException, or marker taps can stop reaching OnMarkerClickListener
-# after the first launch. These obfuscated names match only Navigation SDK 8.1.0,
-# and rules for any other version have no effect and produce no warning: replace
-# or remove them whenever the navigation dependency in build.gradle changes.
-# https://developers.google.com/maps/documentation/navigation/android-sdk/release-notes#r8-keep-rules
--keep class com.google.android.libraries.navigation.internal.anr.av { *; }
--keepnames class * extends com.google.android.libraries.navigation.internal.anr.ba

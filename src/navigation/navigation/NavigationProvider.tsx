@@ -50,6 +50,16 @@ interface NavigationProviderProps {
    * Navigation notification options (Android only).
    */
   androidNotification?: AndroidNotificationOptions;
+  /**
+   * Whether Navigation SDK for Android scans for Bluetooth Low Energy beacons
+   * to keep the location accurate in tunnels, and asks for the Nearby devices
+   * permission on Android 12 and later when a route passes them (Android only).
+   * Defaults to `true`. A change takes effect the next time the session is
+   * initialized.
+   *
+   * See https://developers.google.com/maps/documentation/navigation/android-sdk/bluetooth-location-snapping
+   */
+  bluetoothLocationSnappingEnabled?: boolean;
   children: ReactNode;
 }
 
@@ -57,13 +67,15 @@ export const NavigationProvider = ({
   termsAndConditionsDialogOptions,
   taskRemovedBehavior,
   androidNotification,
+  bluetoothLocationSnappingEnabled,
   children,
 }: NavigationProviderProps): React.JSX.Element => {
   const { navigationController, removeAllListeners, ...listenerSetters } =
     useNavigationController(
       termsAndConditionsDialogOptions,
       taskRemovedBehavior,
-      androidNotification
+      androidNotification,
+      bluetoothLocationSnappingEnabled
     );
 
   return (

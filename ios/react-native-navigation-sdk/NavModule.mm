@@ -244,10 +244,11 @@ RCT_EXPORT_MODULE(NavModule);
 }
 
 - (void)initializeNavigationSession:(BOOL)abnormalTerminationReportingEnabled
-                taskRemovedBehavior:(double)taskRemovedBehavior
-           openAppOnNotificationTap:(BOOL)openAppOnNotificationTap
-                            resolve:(RCTPromiseResolveBlock)resolve
-                             reject:(RCTPromiseRejectBlock)reject {
+                 taskRemovedBehavior:(double)taskRemovedBehavior
+            openAppOnNotificationTap:(BOOL)openAppOnNotificationTap
+    bluetoothLocationSnappingEnabled:(BOOL)bluetoothLocationSnappingEnabled
+                             resolve:(RCTPromiseResolveBlock)resolve
+                              reject:(RCTPromiseRejectBlock)reject {
   dispatch_async(dispatch_get_main_queue(), ^{
     // Check if terms are accepted first
     if (!GMSNavigationServices.areTermsAndConditionsAccepted) {
